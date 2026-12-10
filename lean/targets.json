@@ -24,6 +24,30 @@
           "value": "这一分类判定每个满足输入条件的集合能否成为该类图中按最小顶点周期归一化的完整转移时刻集合。每个实现同时确定所有转移时刻并排除额外的剩余类。"
         }
       },
+      "review": {
+        "boundary_cases": "The order-one grid is included, zero arises by self transfer, all negative times are permitted before quotienting, and the empty set fails the admissibility condition.",
+        "correspondence": {
+          "conclusion": "The biconditional gives exactly the full grids of orders one, two, three, four and six, including an exact connected oriented realization for each grid.",
+          "correspondence": "The eigenvector support test represents projection support. The Cayley phase and left translations identify column transfer with the row shift, giving the same least period and complete set of residues.",
+          "definitions": "Sections 1 and 2 fix signed unweighted adjacency, column perfect state transfer, eigenvalue support, nonstationarity, minimum vertex period and normalization by all real transfer times.",
+          "hypotheses": "Every tested set lies on the real time circle. On the realizable side it is finite, contains zero, has pairwise rational cosines, and admits a finite inverse-disjoint connected Cayley witness at a nonstationary periodic vertex.",
+          "reviewer": "site-review-tLZE66eg2Rr01qb5JXjaRERv505S3WACkqK6jsI4hvs",
+          "scope": "The target covers the second sentence of Question 4, for connected oriented Cayley graphs on arbitrary finite groups with inverse-disjoint connection sets.",
+          "source_statement": "Question 4 sentence two of arXiv:2610.08333v1 asks which admissible sets occur in connected oriented Cayley graphs. The subsequent paragraph gives the five possible orders."
+        },
+        "dependencies": "The frozen Lean target imports Mathlib. The source paper fixes the transfer and normalization conventions. The cited TrureTuring classification handles both implications, with the solution bridge subject to the problem repository CI.",
+        "domains": "Sets lie in AddCircle of real period one, times and eigenvalues are real, the cosine values lift from the rationals, and the graph ranges over finite groups with the actual Hermitian matrix.",
+        "evidence": {
+          "audit_sha256": "b4f209c805bd59bc5963cc8fe4c51c3c050e82a971e242e202a541ee2f8294d5",
+          "owner_pull_request": 1,
+          "proposal_sha256": "99ae96dc8dee44f20e465e3fe6ce5c4ec28b101488a9f07cc2f621ada91d9379"
+        },
+        "nonvacuity": "The fixed classification states five exact realization calls. The return requirement has a positive witness by IsLeast, and the source requires two distinct supported eigenvalues.",
+        "preparer": "site-publication-06fd2dacb0e503ca33e8b02c1ecb08b8024e25fc",
+        "reviewer": "site-review-tLZE66eg2Rr01qb5JXjaRERv505S3WACkqK6jsI4hvs",
+        "source_sha256": "addb4920779581a23a5cf863b1ff4ca4d17daa6a7c6bc1d86cdcba656ca21705",
+        "target_digest": "f2f426bac6396ecedec0b2e65f10fb2ca45db9f1e90cdf323d7f2bffb6c117e3"
+      },
       "source": {
         "authors": [
           "Xingkun Song"
@@ -34,7 +58,7 @@
         "revision": "06fd2dacb0e503ca33e8b02c1ecb08b8024e25fc",
         "sha256": "addb4920779581a23a5cf863b1ff4ca4d17daa6a7c6bc1d86cdcba656ca21705"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "f2f426bac6396ecedec0b2e65f10fb2ca45db9f1e90cdf323d7f2bffb6c117e3"
     }
   }
