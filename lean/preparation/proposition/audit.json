@@ -1,0 +1,109 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The empty set fails zero membership. The differences for coincident points and for the singleton zero set have cosine one.",
+      "clause": "admissible-time-sets",
+      "conclusion": "The three properties form the input conjunct of the realizability equivalence, and each constructed grid must satisfy them in the reverse direction.",
+      "definitions": "AddCircle with real period one models the quotient by the integers. Rationality means equality of the real cosine to the real image of some rational.",
+      "dependencies": "Adding integers to either lift changes the cosine argument by an integer multiple of twice pi. This identifies the lettered condition with the Lean test.",
+      "hypotheses": "Finiteness, membership of zero, and rationality of the cosine of twice pi times the difference are exactly the preliminary conditions in Question 4.",
+      "nonvacuity": "The singleton zero is admissible, and all five grid orders are positive with their zero residue present.",
+      "quantifiers": "The target universally quantifies over sets of the time circle and tests every pair of real representatives of members of each set.",
+      "scope_and_credit": "Song supplies the finite zero-containing domain and the rational-cosine condition in Theorem 1.1(iv).",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Inverse-disjointness excludes the identity, all involutions and pairs of reverse arcs. In Lean the identity exclusion gives the loopless field.",
+      "clause": "connected-oriented-cayley-graph",
+      "conclusion": "An admissible witness has actual oriented Cayley arcs with a connected underlying undirected graph, even when its group or connection set lacks additional symmetry.",
+      "definitions": "The equivalence between y = xs and x inverse times y belonging to S gives the two disjuncts of the underlying undirected adjacency.",
+      "dependencies": "The finite simple unweighted convention comes from the introduction and the arc sign convention from Section 2. No invariance under conjugation is imposed.",
+      "hypotheses": "The realization definition supplies inverse-disjointness and connectedness of the underlying graph, and the Group instance permits arbitrary finite groups.",
+      "nonvacuity": "For example, the inverse-disjoint single generator of the three-cycle yields a connected underlying graph. The source and period requirements are checked separately.",
+      "quantifiers": "Realizability existentially chooses a finite group and a set of connections. For each group element and each connection there is a right-multiplication arc.",
+      "scope_and_credit": "Song asks for connected oriented Cayley realizations in the second sentence of Question 4. The source references preserve the unweighted convention and the signs of the arcs.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For a equal to b the right factor is the identity, so a phase-allowed return at one vertex is the identity walk in this Cayley setting.",
+      "clause": "signed-adjacency-and-walk",
+      "conclusion": "The walk preserves the all-ones row vector, so a transfer has phase one. Left-translation invariance extends the column at a to every column, giving the row shift by b inverse times a.",
+      "definitions": "The signed entry is positive in the arc source row. Multiplying by the imaginary unit gives the Hermitian matrix and its walk is the real exponential of t times the skew matrix.",
+      "dependencies": "If a transfer sends the column at a to the basis vector at b, left translation by x times a inverse sends the column at x to the basis vector at x times a inverse times b. This is the matrix whose row y has its unit entry at y times b inverse times a.",
+      "hypotheses": "Inverse-disjointness makes nonzero entries unit signed arc indicators. Finite Cayley in-degree and out-degree are equal, giving zero row and column sums.",
+      "nonvacuity": "At time zero the exponential is the identity and meets the row-shift condition for self transfer, with phase one.",
+      "quantifiers": "The indicator difference is evaluated for every ordered vertex pair. The resulting exponential and the phase convention apply at every real time.",
+      "scope_and_credit": "Song gives the signed adjacency, the column transfer convention, and the Cayley zero mode. The fixed implementation uses the full matrix condition for the same transfers.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Repeated eigenvalues count once even when their eigenspaces have dimension greater than one. A single support value gives a stationary source and fails the target.",
+      "clause": "nonstationary-support",
+      "conclusion": "The two distinct members required by songCayleyRealizable express the paper’s support-size lower bound at the chosen source.",
+      "definitions": "In a finite Hermitian eigenspace the projection of a basis vector is nonzero exactly when some eigenvector has a nonzero coordinate at that basis index.",
+      "dependencies": "For a Hermitian matrix, the coordinate at a of an eigenvector is its inner product with the basis vector at a, up to conjugation. This functional is nonzero on the eigenspace exactly when that basis vector has nonzero orthogonal projection onto it.",
+      "hypotheses": "Hermiticity is supplied by multiplying the real skew adjacency by the imaginary unit. The eigenvector criterion therefore uses real eigenvalues.",
+      "nonvacuity": "A connected oriented Cayley graph with a nonzero arc matrix has the zero mode at each source and at least one other supported eigenvalue there.",
+      "quantifiers": "A realization chooses a source in the group and requires two distinct real eigenvalues, with a separate nonzero-at-source eigenvector for each.",
+      "scope_and_credit": "Song defines nonstationarity in Section 2 and applies it throughout to periodic vertices, including in the singleton complete-class case.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Zero and all negative times are excluded from the leastness set. The empty positive return set cannot have such an IsLeast witness.",
+      "clause": "least-positive-return",
+      "conclusion": "The denominator in the normalized times is positive and is the first return, which rules out normalization by a larger period.",
+      "definitions": "IsLeast asserts both membership and comparison with every other member of the return set, so it specifies the minimum positive period.",
+      "dependencies": "The period condition depends on the equivalence of the column and matrix definitions and on Section 2’s definition of a periodic vertex.",
+      "hypotheses": "The leastness set uses self transfer at the nonstationary source. Cayley phase one makes this the same as a return permitting a unit complex phase.",
+      "nonvacuity": "The upstream classification uses five explicit realization calls parameterized by the least positive return. The directed three-cycle is the documented order-three case.",
+      "quantifiers": "The witness provides one real T. Its leastness ranges over all strictly positive times that return the same source to its coordinate line.",
+      "scope_and_credit": "Song defines the least positive vertex return in Section 2. For the oriented Cayley witness, a return at that vertex implies that the entire walk is the identity.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The self transfer at zero supplies the zero residue. Negative times and times differing by the period are handled by the same quotient.",
+      "clause": "complete-normalized-residues",
+      "conclusion": "The equality captures exactly the complete normalized set. It requires realization of each listed residue and excludes every unlisted residue.",
+      "definitions": "The coe to the period-one time circle takes t divided by T modulo the integers, using one fixed source and its least period.",
+      "dependencies": "The interpretation uses the column-transfer and least-period correspondences together with Lemma 2.2 on all transfer times within a class.",
+      "hypotheses": "The time may have either sign and the target may be the source. The unit complex phase in the displayed formula is eliminated by Cayley phase one.",
+      "nonvacuity": "Lemma 2.2 associates one normalized residue to each vertex in the complete class, including the source, so the quotient set records the whole class.",
+      "quantifiers": "For every residue the definition tests the existence of a real transfer time and a target vertex. Equality also requires that every actual transfer residue occur in the set.",
+      "scope_and_credit": "Song’s definitions and Lemma 2.2 give the intended normalized set. The five exact realization calls are cited to the fixed TrureTuring classification.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The singleton is order one. Order zero and order five are excluded by finite-set membership, and there is no division by zero in the classified grids.",
+      "clause": "classification-and-five-witnesses",
+      "conclusion": "Necessity restricts every realization to a grid of the five orders. Sufficiency supplies both admissibility and an exact realization for every listed grid.",
+      "definitions": "The natural index j is strictly below h and its real quotient by h is reduced modulo one. This gives exactly the paper’s cyclic grid of order h.",
+      "dependencies": "Song derives the necessary restriction in the paragraph after Question 4 using Lemma 6.5 and Corollary 6.7. The fixed classification uses question4_necessity for its forward implication. Its reverse implication pairs grid_question4Input with the five exact witness calls.",
+      "hypotheses": "The left side combines the rational-cosine input and the connected oriented Cayley realization at a nonstationary periodic vertex.",
+      "nonvacuity": "The fixed classification invokes five grid realizations separately and transports them into the theorem’s group universe. It includes an exact order-six realization.",
+      "quantifiers": "For every set the biconditional compares admissibility plus realization with the existence of one grid order among five specified positive natural numbers.",
+      "scope_and_credit": "Xingkun Song posed Question 4 and gave the necessary candidate orders and return phase. TrureTuring supplies the cited full biconditional for the oriented Cayley branch.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "阶数一得到只含零的网格，阶数集合内各数均为正，公式的分母都有定义。",
+      "clause": "chinese-classification",
+      "conclusion": "当且仅当表示两个方向。每种网格须实现，且实际转移时刻的归一化剩余类与指定的网格完全相等。",
+      "definitions": "独立公式取自然数指标零至 h 减一，把每个指标除以 h 后映到模一的时间圆。",
+      "dependencies": "新版冻结稿中文第 5 式与生产回读及 KaTeX 报告逐字相同。Lean 的 songCayleyGrid 和 wishpool_target_prop 给出对应的集合与双向断言。",
+      "hypotheses": "有限、含零和定理 1.1(iv) 与在连通有向 Cayley 图的非平稳周期顶点处可实现同时成立。",
+      "nonvacuity": "固定解答对每个允许阶数调用一个精确实现，其中阶数六使用单独的非交换构造。",
+      "quantifiers": "中文题面对时间圆上的任意集合量化，右侧的存在量词从五个允许的正整数阶数中选取一个。",
+      "scope_and_credit": "Song 在第 8 节提出定向 Cayley 支项并给出五个候选阶数。TrureTuring 固定声明提供两个方向的完整分类。",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "99ae96dc8dee44f20e465e3fe6ce5c4ec28b101488a9f07cc2f621ada91d9379",
+  "repository": "lean4human/L4H-20261210-134414-BAB7-SongQuestion4OrientedCayleyTransferGrids",
+  "reviewer_operation": "site-review-tLZE66eg2Rr01qb5JXjaRERv505S3WACkqK6jsI4hvs",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The frozen English and Chinese statements give the biconditional for the second sentence of Question 4. The admissibility test and graph hypotheses cover finiteness, zero, pairwise rational cosine, orientation and connectedness on an arbitrary finite group. The signed walk and spectral support give the same nonstationary source and vertex return as in Section 2. The minimum positive return normalizes every real transfer to every reachable destination, including the source. Equality of the residue sets and the reverse implication require a complete realization of each of the five grids. Song supplies the necessary grid restriction and the fixed TrureTuring declaration supplies both implications.",
+  "source_digest": "addb4920779581a23a5cf863b1ff4ca4d17daa6a7c6bc1d86cdcba656ca21705",
+  "target_id": "proposition"
+}

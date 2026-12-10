@@ -1,0 +1,117 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $\\Lambda\\subset\\mathbb R/\\mathbb Z$ be finite and contain $0$. Theorem 1.1(iv) requires $\\cos(2\\pi(x-y))\\in\\mathbb Q$ for every $x,y\\in\\Lambda$, evaluated on any real representatives.",
+      "id": "admissible-time-sets",
+      "lean_fragment": "abbrev SongCayleyTimeCircle := AddCircle (1 : ℝ)\n\n/-- Condition (iv), evaluated on real lifts of points on the time circle. -/\ndef songCayleyInput (Λ : Set SongCayleyTimeCircle) : Prop :=\n  Λ.Finite ∧ 0 ∈ Λ ∧\n    ∀ x y : ℝ, (x : SongCayleyTimeCircle) ∈ Λ → (y : SongCayleyTimeCircle) ∈ Λ →\n      ∃ q : ℚ, Real.cos (2 * Real.pi * (x - y)) = (q : ℝ)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Take a finite group $G$ and a connection set $S\\subseteq G$ with $S\\cap S^{-1}=\\varnothing$. There is an arc $x\\to xs$ for each $s\\in S$, and the underlying undirected graph must be connected. The group may be nonabelian and $S$ may fail to be invariant under conjugation. Use the actual unweighted signed adjacency and its Hermitian walk",
+      "id": "connected-oriented-cayley-graph",
+      "lean_fragment": "∃ (G : Type) (_ : Group G) (_ : Fintype G) (_ : DecidableEq G)\n    (S : Set G) (a : G) (T : ℝ),\n    (∃ hS : ∀ s ∈ S, s⁻¹ ∉ S, (songCayleyUnderlying S hS).Connected) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Take a finite group $G$ and a connection set $S\\subseteq G$ with $S\\cap S^{-1}=\\varnothing$. There is an arc $x\\to xs$ for each $s\\in S$, and the underlying undirected graph must be connected. The group may be nonabelian and $S$ may fail to be invariant under conjugation. Use the actual unweighted signed adjacency and its Hermitian walk\n$$\nA_{xy}=\\mathbf{1}_S(x^{-1}y)-\\mathbf{1}_S(y^{-1}x),\\qquad H=\\mathrm i A,\\qquad U(t)=\\exp(-\\mathrm i tH).\n$$",
+      "id": "signed-adjacency-and-walk",
+      "lean_fragment": "noncomputable def songCayleySkewAdj {G : Type*} [Group G] (S : Set G) : Matrix G G ℝ := by\n  classical\n  exact fun x y => (if x⁻¹ * y ∈ S then 1 else 0) - (if y⁻¹ * x ∈ S then 1 else 0)\n\nnoncomputable def songCayleyHermitian {G : Type*} [Group G] (S : Set G) : Matrix G G ℂ :=\n  fun x y => Complex.I * (songCayleySkewAdj S x y : ℂ)\n\n/-- Spectral support at a standard basis vector, expressed by eigenvectors. -/\ndef songCayleySupport {G : Type*} [Group G] [Fintype G] (S : Set G) (a : G) : Set ℝ :=\n  {θ | ∃ w : G → ℂ, songCayleyHermitian S *ᵥ w = (θ : ℂ) • w ∧ w a ≠ 0}\n\n/-- On an oriented Cayley graph, left translation and the phase-one property\nidentify a transfer from a to b with this full row shift. -/\nnoncomputable def songCayleyTransfer {G : Type*} [Group G] [Fintype G] [DecidableEq G]\n    (S : Set G) (t : ℝ) (a b : G) : Prop :=\n  NormedSpace.exp (t • songCayleySkewAdj S) =\n    (fun x y => if x * (b⁻¹ * a) = y then 1 else 0 : Matrix G G ℝ)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The source $a\\in G$ is nonstationary, meaning that its eigenvalue support $\\{\\theta:E_\\theta e_a\\ne 0\\}$ for $H$ has at least two elements. Here $E_\\theta$ is the orthogonal projection onto the $\\theta$-eigenspace. The minimum vertex period $T$ is the least $t>0$ such that $U(t)e_a=\\gamma e_a$ for some $\\gamma\\in\\mathbb C$ with $|\\gamma|=1$. The normalized transfer-time set includes every residue obtained from a transfer at a real time,",
+      "id": "nonstationary-support",
+      "lean_fragment": "def songCayleySupport {G : Type*} [Group G] [Fintype G] (S : Set G) (a : G) : Set ℝ :=\n  {θ | ∃ w : G → ℂ, songCayleyHermitian S *ᵥ w = (θ : ℂ) • w ∧ w a ≠ 0}\n\n/-- On an oriented Cayley graph, left translation and the phase-one property\nidentify a transfer from a to b with this full row shift. -/\nnoncomputable def songCayleyTransfer {G : Type*} [Group G] [Fintype G] [DecidableEq G]\n    (S : Set G) (t : ℝ) (a b : G) : Prop :=\n  NormedSpace.exp (t • songCayleySkewAdj S) =\n    (fun x y => if x * (b⁻¹ * a) = y then 1 else 0 : Matrix G G ℝ)\n\n/-- Realization at a nonstationary source, with the complete set of residues\nat the minimum positive return period. -/\ndef songCayleyRealizable (Λ : Set SongCayleyTimeCircle) : Prop :=\n  ∃ (G : Type) (_ : Group G) (_ : Fintype G) (_ : DecidableEq G)\n    (S : Set G) (a : G) (T : ℝ),\n    (∃ hS : ∀ s ∈ S, s⁻¹ ∉ S, (songCayleyUnderlying S hS).Connected) ∧\n    (∃ θ ∈ songCayleySupport S a, ∃ η ∈ songCayleySupport S a, θ ≠ η) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The source $a\\in G$ is nonstationary, meaning that its eigenvalue support $\\{\\theta:E_\\theta e_a\\ne 0\\}$ for $H$ has at least two elements. Here $E_\\theta$ is the orthogonal projection onto the $\\theta$-eigenspace. The minimum vertex period $T$ is the least $t>0$ such that $U(t)e_a=\\gamma e_a$ for some $\\gamma\\in\\mathbb C$ with $|\\gamma|=1$. The normalized transfer-time set includes every residue obtained from a transfer at a real time,",
+      "id": "least-positive-return",
+      "lean_fragment": "IsLeast {t : ℝ | 0 < t ∧ songCayleyTransfer S t a a} T ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The source $a\\in G$ is nonstationary, meaning that its eigenvalue support $\\{\\theta:E_\\theta e_a\\ne 0\\}$ for $H$ has at least two elements. Here $E_\\theta$ is the orthogonal projection onto the $\\theta$-eigenspace. The minimum vertex period $T$ is the least $t>0$ such that $U(t)e_a=\\gamma e_a$ for some $\\gamma\\in\\mathbb C$ with $|\\gamma|=1$. The normalized transfer-time set includes every residue obtained from a transfer at a real time,\n$$\n\\bigl\\{\\, t/T+\\mathbb Z \\ \\bigm|\\ t\\in\\mathbb R,\\ \\exists b\\in G,\\ \\exists\\gamma\\in\\mathbb C,\\ |\\gamma|=1,\\ U(t)e_a=\\gamma e_b\\,\\bigr\\}.\n$$\nThe target $b$ may equal the source.",
+      "id": "complete-normalized-residues",
+      "lean_fragment": "Λ = {r | ∃ t : ℝ, (∃ b, songCayleyTransfer S t a b) ∧\n      ((t / T : ℝ) : SongCayleyTimeCircle) = r}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Classify the finite sets $\\Lambda\\subset\\mathbb R/\\mathbb Z$ containing $0$ and satisfying Theorem 1.1(iv) that are realized as the entire normalized perfect state transfer time set of a nonstationary periodic vertex in a connected oriented Cayley graph. Prove that for every $\\Lambda\\subseteq\\mathbb R/\\mathbb Z$, the conjunction of these input conditions and realizability is equivalent to\n$$\n\\Lambda=\\bigl\\{\\,j/h+\\mathbb Z\\mid j=0,1,\\ldots,h-1\\,\\bigr\\}\n\\quad\\text{for some }h\\in\\{1,2,3,4,6\\}.\n$$\nEach of the five grids must occur with exactly the prescribed residues.",
+      "id": "classification-and-five-witnesses",
+      "lean_fragment": "/-- The full grid of order h on the time circle. -/\ndef songCayleyGrid (h : ℕ) : Set SongCayleyTimeCircle :=\n  {r | ∃ j : ℕ, j < h ∧ (((j : ℝ) / (h : ℝ) : ℝ) : SongCayleyTimeCircle) = r}\n\n/-- Song, Question 4, connected oriented Cayley branch. -/\ndef wishpool_target_prop : Prop :=\n  ∀ Λ : Set SongCayleyTimeCircle,\n    (songCayleyInput Λ ∧ songCayleyRealizable Λ) ↔\n      ∃ h ∈ ({1, 2, 3, 4, 6} : Set ℕ), Λ = songCayleyGrid h",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "分类含 $0$ 且满足定理 1.1(iv) 的有限集 $\\Lambda\\subset\\mathbb R/\\mathbb Z$ 中，哪些恰为某个连通有向 Cayley 图中非平稳周期顶点的完美态转移归一化时刻全集。证明对任意 $\\Lambda\\subseteq\\mathbb R/\\mathbb Z$，这些输入条件与可实现性同时成立，当且仅当存在 $h\\in\\{1,2,3,4,6\\}$ 使\n$$\n\\Lambda=\\bigl\\{\\,j/h+\\mathbb Z\\mid j=0,1,\\ldots,h-1\\,\\bigr\\}\n$$\n五个网格都须实现，且每次实现的剩余类恰是所指定的集合。",
+      "id": "chinese-classification",
+      "lean_fragment": "/-- The full grid of order h on the time circle. -/\ndef songCayleyGrid (h : ℕ) : Set SongCayleyTimeCircle :=\n  {r | ∃ j : ℕ, j < h ∧ (((j : ℝ) / (h : ℝ) : ℝ) : SongCayleyTimeCircle) = r}\n\n/-- Song, Question 4, connected oriented Cayley branch. -/\ndef wishpool_target_prop : Prop :=\n  ∀ Λ : Set SongCayleyTimeCircle,\n    (songCayleyInput Λ ∧ songCayleyRealizable Λ) ↔\n      ∃ h ∈ ({1, 2, 3, 4, 6} : Set ℕ), Λ = songCayleyGrid h",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-06fd2dacb0e503ca33e8b02c1ecb08b8024e25fc",
+  "reading": {
+    "en": {
+      "contribution": "The target determines the complete normalized transfer-time sets for this class and requires a connected oriented Cayley realization of each of the five possible grids.",
+      "credit": "Xingkun Song posed Question 4 and established the five-grid restriction and return phase one in arXiv:2610.08333v1. The cited TrureTuring declaration gives the full Cayley classification at the fixed revision.",
+      "motivation": "Song’s general construction realizes every admissible normalized transfer-time set in a connected oriented graph. Requiring a Cayley graph restricts which complete schedules are possible.",
+      "statement": "Classify the finite sets $\\Lambda\\subset\\mathbb R/\\mathbb Z$ containing $0$ and satisfying Theorem 1.1(iv) that are realized as the entire normalized perfect state transfer time set of a nonstationary periodic vertex in a connected oriented Cayley graph. Prove that for every $\\Lambda\\subseteq\\mathbb R/\\mathbb Z$, the conjunction of these input conditions and realizability is equivalent to\n$$\n\\Lambda=\\bigl\\{\\,j/h+\\mathbb Z\\mid j=0,1,\\ldots,h-1\\,\\bigr\\}\n\\quad\\text{for some }h\\in\\{1,2,3,4,6\\}.\n$$\nEach of the five grids must occur with exactly the prescribed residues.",
+      "title": "Song’s Question 4 on normalized transfer times of connected oriented Cayley graphs"
+    },
+    "zh": {
+      "contribution": "固定目标分类连通有向 Cayley 图的完整归一化转移时刻集合，并要求为五个允许的网格各给出一个恰好实现其全部剩余类的例子。",
+      "credit": "Xingkun Song 在 arXiv:2610.08333v1 提出问题 4，并在第 8 节证明五种候选网格和回归相位为一。TrureTuring 固定版本中的引用声明给出了有向 Cayley 支项的完整分类。",
+      "motivation": "Song 的一般构造可以在连通有向图中实现每个满足输入条件的归一化转移时刻集合。要求图具有 Cayley 结构后，可实现的完整时刻集合受到进一步限制。",
+      "statement": "分类含 $0$ 且满足定理 1.1(iv) 的有限集 $\\Lambda\\subset\\mathbb R/\\mathbb Z$ 中，哪些恰为某个连通有向 Cayley 图中非平稳周期顶点的完美态转移归一化时刻全集。证明对任意 $\\Lambda\\subseteq\\mathbb R/\\mathbb Z$，这些输入条件与可实现性同时成立，当且仅当存在 $h\\in\\{1,2,3,4,6\\}$ 使\n$$\n\\Lambda=\\bigl\\{\\,j/h+\\mathbb Z\\mid j=0,1,\\ldots,h-1\\,\\bigr\\}\n$$\n五个网格都须实现，且每次实现的剩余类恰是所指定的集合。",
+      "title": "Song 问题 4：连通有向 Cayley 图的归一化转移时刻"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-134414-BAB7-SongQuestion4OrientedCayleyTransferGrids",
+  "review_scope": {
+    "boundary_cases": "The order-one grid is included, zero arises by self transfer, all negative times are permitted before quotienting, and the empty set fails the admissibility condition.",
+    "correspondence": {
+      "conclusion": "The biconditional gives exactly the full grids of orders one, two, three, four and six, including an exact connected oriented realization for each grid.",
+      "correspondence": "The eigenvector support test represents projection support. The Cayley phase and left translations identify column transfer with the row shift, giving the same least period and complete set of residues.",
+      "definitions": "Sections 1 and 2 fix signed unweighted adjacency, column perfect state transfer, eigenvalue support, nonstationarity, minimum vertex period and normalization by all real transfer times.",
+      "hypotheses": "Every tested set lies on the real time circle. On the realizable side it is finite, contains zero, has pairwise rational cosines, and admits a finite inverse-disjoint connected Cayley witness at a nonstationary periodic vertex.",
+      "reviewer": "site-review-tLZE66eg2Rr01qb5JXjaRERv505S3WACkqK6jsI4hvs",
+      "scope": "The target covers the second sentence of Question 4, for connected oriented Cayley graphs on arbitrary finite groups with inverse-disjoint connection sets.",
+      "source_statement": "Question 4 sentence two of arXiv:2610.08333v1 asks which admissible sets occur in connected oriented Cayley graphs. The subsequent paragraph gives the five possible orders."
+    },
+    "dependencies": "The frozen Lean target imports Mathlib. The source paper fixes the transfer and normalization conventions. The cited TrureTuring classification handles both implications, with the solution bridge subject to the problem repository CI.",
+    "domains": "Sets lie in AddCircle of real period one, times and eigenvalues are real, the cosine values lift from the rationals, and the graph ranges over finite groups with the actual Hermitian matrix.",
+    "nonvacuity": "The fixed classification states five exact realization calls. The return requirement has a positive witness by IsLeast, and the source requires two distinct supported eigenvalues.",
+    "preparer": "site-publication-06fd2dacb0e503ca33e8b02c1ecb08b8024e25fc",
+    "reviewer": "site-review-tLZE66eg2Rr01qb5JXjaRERv505S3WACkqK6jsI4hvs",
+    "source_sha256": "addb4920779581a23a5cf863b1ff4ca4d17daa6a7c6bc1d86cdcba656ca21705",
+    "target_digest": "f2f426bac6396ecedec0b2e65f10fb2ca45db9f1e90cdf323d7f2bffb6c117e3"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Xingkun Song"
+    ],
+    "locator": "arXiv:2610.08333v1, §8, Question 4, second sentence. Theorem 1.1(iv), §2 and S8.p4 fix the input, transfer convention and Cayley restriction.",
+    "path": "README.md",
+    "prior_credit": "Xingkun Song posed the question and proved in §8 that only cyclic grids of orders 1, 2, 3, 4 and 6 are possible, with return phase +1. The TrureTuring contributors give a complete classification in SongQuestion4.question4_cayley_classification at the cited revision, including exact connected oriented realizations of all five grids.",
+    "revision": "06fd2dacb0e503ca33e8b02c1ecb08b8024e25fc",
+    "sha256": "addb4920779581a23a5cf863b1ff4ca4d17daa6a7c6bc1d86cdcba656ca21705"
+  },
+  "source_digest": "addb4920779581a23a5cf863b1ff4ca4d17daa6a7c6bc1d86cdcba656ca21705",
+  "sources": {
+    "README.md": {
+      "sha256": "addb4920779581a23a5cf863b1ff4ca4d17daa6a7c6bc1d86cdcba656ca21705"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen Matrix\nopen scoped Matrix.Norms.Operator\n\n/-- Normalized times are real numbers modulo the integers. -/\nabbrev SongCayleyTimeCircle := AddCircle (1 : ℝ)\n\n/-- Condition (iv), evaluated on real lifts of points on the time circle. -/\ndef songCayleyInput (Λ : Set SongCayleyTimeCircle) : Prop :=\n  Λ.Finite ∧ 0 ∈ Λ ∧\n    ∀ x y : ℝ, (x : SongCayleyTimeCircle) ∈ Λ → (y : SongCayleyTimeCircle) ∈ Λ →\n      ∃ q : ℚ, Real.cos (2 * Real.pi * (x - y)) = (q : ℝ)\n\n/-- The underlying undirected graph of the oriented right-connection Cayley graph. -/\ndef songCayleyUnderlying {G : Type*} [Group G] (S : Set G)\n    (hS : ∀ s ∈ S, s⁻¹ ∉ S) : SimpleGraph G where\n  Adj x y := x⁻¹ * y ∈ S ∨ y⁻¹ * x ∈ S\n  symm := ⟨fun _ _ h => h.symm⟩\n  loopless := ⟨by\n    intro x hx\n    have h₁ : (1 : G) ∈ S := by simpa only [inv_mul_cancel, or_self] using hx\n    exact hS 1 h₁ (by simpa only [inv_one] using h₁)⟩\n\n/-- The actual, unweighted signed adjacency, with the arc source as row index. -/\nnoncomputable def songCayleySkewAdj {G : Type*} [Group G] (S : Set G) : Matrix G G ℝ := by\n  classical\n  exact fun x y => (if x⁻¹ * y ∈ S then 1 else 0) - (if y⁻¹ * x ∈ S then 1 else 0)\n\nnoncomputable def songCayleyHermitian {G : Type*} [Group G] (S : Set G) : Matrix G G ℂ :=\n  fun x y => Complex.I * (songCayleySkewAdj S x y : ℂ)\n\n/-- Spectral support at a standard basis vector, expressed by eigenvectors. -/\ndef songCayleySupport {G : Type*} [Group G] [Fintype G] (S : Set G) (a : G) : Set ℝ :=\n  {θ | ∃ w : G → ℂ, songCayleyHermitian S *ᵥ w = (θ : ℂ) • w ∧ w a ≠ 0}\n\n/-- On an oriented Cayley graph, left translation and the phase-one property\nidentify a transfer from a to b with this full row shift. -/\nnoncomputable def songCayleyTransfer {G : Type*} [Group G] [Fintype G] [DecidableEq G]\n    (S : Set G) (t : ℝ) (a b : G) : Prop :=\n  NormedSpace.exp (t • songCayleySkewAdj S) =\n    (fun x y => if x * (b⁻¹ * a) = y then 1 else 0 : Matrix G G ℝ)\n\n/-- Realization at a nonstationary source, with the complete set of residues\nat the minimum positive return period. -/\ndef songCayleyRealizable (Λ : Set SongCayleyTimeCircle) : Prop :=\n  ∃ (G : Type) (_ : Group G) (_ : Fintype G) (_ : DecidableEq G)\n    (S : Set G) (a : G) (T : ℝ),\n    (∃ hS : ∀ s ∈ S, s⁻¹ ∉ S, (songCayleyUnderlying S hS).Connected) ∧\n    (∃ θ ∈ songCayleySupport S a, ∃ η ∈ songCayleySupport S a, θ ≠ η) ∧\n    IsLeast {t : ℝ | 0 < t ∧ songCayleyTransfer S t a a} T ∧\n    Λ = {r | ∃ t : ℝ, (∃ b, songCayleyTransfer S t a b) ∧\n      ((t / T : ℝ) : SongCayleyTimeCircle) = r}\n\n/-- The full grid of order h on the time circle. -/\ndef songCayleyGrid (h : ℕ) : Set SongCayleyTimeCircle :=\n  {r | ∃ j : ℕ, j < h ∧ (((j : ℝ) / (h : ℝ) : ℝ) : SongCayleyTimeCircle) = r}\n\n/-- Song, Question 4, connected oriented Cayley branch. -/\ndef wishpool_target_prop : Prop :=\n  ∀ Λ : Set SongCayleyTimeCircle,\n    (songCayleyInput Λ ∧ songCayleyRealizable Λ) ↔\n      ∃ h ∈ ({1, 2, 3, 4, 6} : Set ℕ), Λ = songCayleyGrid h\n",
+    "state": "preparing",
+    "target_digest": "f2f426bac6396ecedec0b2e65f10fb2ca45db9f1e90cdf323d7f2bffb6c117e3"
+  },
+  "target_id": "proposition"
+}
