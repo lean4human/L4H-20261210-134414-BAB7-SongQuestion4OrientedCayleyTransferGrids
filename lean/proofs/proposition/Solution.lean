@@ -23,16 +23,22 @@ private theorem songCayleyGrid_eq (h : ℕ) :
     songCayleyGrid h = (grid h : Set TimeCircle) := by
   apply Set.ext
   intro r
-  -- Expose the indices of the two grids so that the same witness works on each side.
+  -- The same index is a bounded natural on the left and a `Fin h` on the right.
   simp only [songCayleyGrid, grid, Set.mem_setOf_eq, Finset.mem_coe, Finset.mem_image,
-    Finset.mem_map, Finset.mem_range, Finset.mem_univ, true_and, Set.mem_range, Fin.exists_iff] <;>
-    constructor
-  all_goals
-    rintro ⟨j, hj, hresidue⟩
-    refine ⟨j, hj, ?_⟩
+    Finset.mem_map, Finset.mem_range, Finset.mem_univ, true_and, Set.mem_range]
+  constructor
+  · rintro ⟨j, hj, hresidue⟩
+    apply Exists.intro (⟨j, hj⟩ : Fin h)
     first
-    | exact hresidue
-    | exact hresidue.symm
+    | simpa [div_eq_mul_inv, mul_comm, eq_comm] using hresidue
+    | push_cast at hresidue ⊢
+      simpa [div_eq_mul_inv, mul_comm, eq_comm] using hresidue
+    | simp only [← AddCircle.coe_nsmul, nsmul_eq_mul] at hresidue ⊢
+      simpa [div_eq_mul_inv, mul_comm, eq_comm] using hresidue
+  · rintro ⟨j, hresidue⟩
+    apply Exists.intro j.val
+    apply And.intro j.isLt
+    first
     | simpa [div_eq_mul_inv, mul_comm, eq_comm] using hresidue
     | push_cast at hresidue ⊢
       simpa [div_eq_mul_inv, mul_comm, eq_comm] using hresidue
