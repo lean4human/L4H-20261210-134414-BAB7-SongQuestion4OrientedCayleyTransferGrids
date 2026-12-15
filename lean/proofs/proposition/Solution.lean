@@ -19,31 +19,43 @@ private theorem songCayleyInput_iff (Λ : Set SongCayleyTimeCircle) :
       exact exists_congr fun _ => eq_comm
     simp only [hcos] <;> aesop (config := { terminal := true })
 
-private theorem songCayleyGrid_eq (h : ℕ) :
+private theorem songCayleyGrid_eq (h : ℕ) (hh : 0 < h) :
     songCayleyGrid h = (grid h : Set TimeCircle) := by
+  let step : TimeCircle := ((1 / (h : ℝ) : ℝ) : TimeCircle)
+  have hmul (z : ℤ) : z • step = (((z : ℝ) / (h : ℝ) : ℝ) : TimeCircle) := by
+    dsimp only [step]
+    rw [← AddCircle.coe_zsmul, zsmul_eq_mul, ← mul_div_assoc, mul_one]
+  have hhR : (h : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hh)
+  have hperiod : (h : ℤ) • step = 0 := by
+    simpa only [Int.cast_natCast, div_self hhR, AddCircle.coe_period] using hmul (h : ℤ)
   apply Set.ext
   intro r
-  -- The same index is a bounded natural on the left and a `Fin h` on the right.
-  simp only [songCayleyGrid, grid, Set.mem_setOf_eq, Finset.mem_coe, Finset.mem_image,
-    Finset.mem_map, Finset.mem_range, Finset.mem_univ, true_and, Set.mem_range]
+  change (∃ j : ℕ, j < h ∧ (((j : ℝ) / (h : ℝ) : ℝ) : TimeCircle) = r) ↔
+    ∃ z : ℤ, z • step = r
   constructor
-  · rintro ⟨j, hj, hresidue⟩
-    apply Exists.intro (⟨j, hj⟩ : Fin h)
-    first
-    | simpa [div_eq_mul_inv, mul_comm, eq_comm] using hresidue
-    | push_cast at hresidue ⊢
-      simpa [div_eq_mul_inv, mul_comm, eq_comm] using hresidue
-    | simp only [← AddCircle.coe_nsmul, nsmul_eq_mul] at hresidue ⊢
-      simpa [div_eq_mul_inv, mul_comm, eq_comm] using hresidue
-  · rintro ⟨j, hresidue⟩
-    apply Exists.intro j.val
-    apply And.intro j.isLt
-    first
-    | simpa [div_eq_mul_inv, mul_comm, eq_comm] using hresidue
-    | push_cast at hresidue ⊢
-      simpa [div_eq_mul_inv, mul_comm, eq_comm] using hresidue
-    | simp only [← AddCircle.coe_nsmul, nsmul_eq_mul] at hresidue ⊢
-      simpa [div_eq_mul_inv, mul_comm, eq_comm] using hresidue
+  · rintro ⟨j, _, hresidue⟩
+    refine ⟨(j : ℤ), (hmul (j : ℤ)).trans ?_⟩
+    simpa only [Int.cast_natCast] using hresidue
+  · rintro ⟨z, hz⟩
+    -- The Euclidean remainder gives a representative in the target's index range.
+    have hhZ : (0 : ℤ) < (h : ℤ) := by exact_mod_cast hh
+    let remainder : ℕ := (z % (h : ℤ)).toNat
+    have hremainder : (remainder : ℤ) = z % (h : ℤ) :=
+      Int.toNat_of_nonneg (Int.emod_nonneg z (ne_of_gt hhZ))
+    have hlt : remainder < h := by
+      have hmod_lt := Int.emod_lt_of_pos z hhZ
+      omega
+    refine ⟨remainder, hlt, ?_⟩
+    calc
+      (((remainder : ℝ) / (h : ℝ) : ℝ) : TimeCircle) =
+          (z % (h : ℤ)) • step := by
+        rw [← hremainder]
+        simpa only [Int.cast_natCast] using (hmul (remainder : ℤ)).symm
+      _ = (z % (h : ℤ) + (h : ℤ) * (z / (h : ℤ))) • step := by
+        rw [add_zsmul, mul_comm (h : ℤ) (z / (h : ℤ)), mul_zsmul, hperiod,
+          zsmul_zero, add_zero]
+      _ = z • step := by rw [Int.emod_add_mul_ediv]
+      _ = r := hz
 
 private theorem songCayleySkewAdj_eq {G : Type} [Group G] [DecidableEq G] (S : Set G) :
     songCayleySkewAdj S = skewAdj S := by
@@ -80,14 +92,29 @@ private theorem songCayleyRealizable_iff (Λ : Set SongCayleyTimeCircle) :
       · subst y
         simp
       · simp [songCayleyUnderlying, underlyingGraph, hxy, Ne.symm hxy, or_comm]
+  have hconnected :
+      (∃ hS : ∀ s ∈ S, s⁻¹ ∉ S, (songCayleyUnderlying S hS).Connected) ↔
+        (∃ hS : Oriented S, (underlyingGraph S hS).Connected) := by
+    change (∃ hS : Oriented S, (songCayleyUnderlying S hS).Connected) ↔ _
+    refine exists_congr fun hS => ?_
+    rw [hconn hS]
   change _ ↔
     (∃ hS : Oriented S, (underlyingGraph S hS).Connected) ∧
     (∃ θ ∈ eigenvalueSupport S a, ∃ η ∈ eigenvalueSupport S a, θ ≠ η) ∧
     IsLeast {t : ℝ | 0 < t ∧ SongTransfers S t a a} T ∧
     Λ = {r | ∃ t : ℝ, (∃ b, SongTransfers S t a b) ∧ ((t / T : ℝ) : TimeCircle) = r}
-  simp only [hsupp, htransfer, hconn]
+  simp only [hsupp, htransfer]
+  exact and_congr hconnected Iff.rfl
 
 theorem wishpool_solution : wishpool_target_prop := by
   intro Λ
-  simpa only [← songCayleyInput_iff, ← songCayleyRealizable_iff, ← songCayleyGrid_eq] using
-    (SongQuestion4.question4_cayley_classification.{0} Λ)
+  have hgrids :
+      (∃ h ∈ ({1, 2, 3, 4, 6} : Set ℕ), Λ = songCayleyGrid h) ↔
+        ∃ h ∈ ({1, 2, 3, 4, 6} : Set ℕ), Λ = (grid h : Set TimeCircle) := by
+    refine exists_congr fun h => and_congr_right fun hh => ?_
+    have hpos : 0 < h := by
+      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hh
+      omega
+    rw [songCayleyGrid_eq h hpos]
+  have hinput := and_congr (songCayleyInput_iff Λ) (songCayleyRealizable_iff Λ)
+  exact (hinput.trans (SongQuestion4.question4_cayley_classification.{0} Λ)).trans hgrids.symm
