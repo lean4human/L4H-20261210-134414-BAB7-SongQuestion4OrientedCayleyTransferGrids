@@ -21,8 +21,23 @@ private theorem songCayleyInput_iff (Λ : Set SongCayleyTimeCircle) :
 
 private theorem songCayleyGrid_eq (h : ℕ) :
     songCayleyGrid h = (grid h : Set TimeCircle) := by
-  ext r
-  simp [songCayleyGrid, grid, Fin.exists_iff, div_eq_mul_inv, and_comm, eq_comm]
+  apply Set.ext
+  intro r
+  -- Expose the indices of the two grids so that the same witness works on each side.
+  simp only [songCayleyGrid, grid, Set.mem_setOf_eq, Finset.mem_coe, Finset.mem_image,
+    Finset.mem_map, Finset.mem_range, Finset.mem_univ, true_and, Set.mem_range, Fin.exists_iff] <;>
+    constructor
+  all_goals
+    rintro ⟨j, hj, hresidue⟩
+    refine ⟨j, hj, ?_⟩
+    first
+    | exact hresidue
+    | exact hresidue.symm
+    | simpa [div_eq_mul_inv, mul_comm, eq_comm] using hresidue
+    | push_cast at hresidue ⊢
+      simpa [div_eq_mul_inv, mul_comm, eq_comm] using hresidue
+    | simp only [← AddCircle.coe_nsmul, nsmul_eq_mul] at hresidue ⊢
+      simpa [div_eq_mul_inv, mul_comm, eq_comm] using hresidue
 
 private theorem songCayleySkewAdj_eq {G : Type} [Group G] [DecidableEq G] (S : Set G) :
     songCayleySkewAdj S = skewAdj S := by
